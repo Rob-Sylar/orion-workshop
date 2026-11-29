@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#04070d">
+<link rel="icon" href="../../icons/icon-192.png">
+<title>Homelab Planner — Orion Workshop</title>
+<style>
+:root{--bg:#05080f;--panel:#0b1220;--panel2:#0f1a2e;--line:#1c2b48;--cyan:#3ee6ff;--amber:#ffb547;--green:#4dff9a;--red:#ff5d6c;--text:#d8e6ff;--dim:#7d93b8;--mono:ui-monospace,Consolas,monospace;--acc:var(--cyan)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background-image:radial-gradient(circle at 20% -10%,#0d2a44 0,transparent 45%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+a.back{color:var(--dim);text-decoration:none;font:13px var(--mono);display:inline-block;padding:8px 0}
+.tag{font:600 12px var(--mono);letter-spacing:.2em;color:var(--acc);text-transform:uppercase}
+h1{font:800 clamp(28px,8vw,42px)/1.05 system-ui,sans-serif;margin:6px 0 4px;text-transform:uppercase}
+h1 span{color:var(--acc);text-shadow:0 0 20px var(--acc)}
+h2{font:800 19px/1.25 system-ui,sans-serif;margin:0 0 10px}
+p.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+label.f{display:block;font:600 12px var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:16px system-ui,sans-serif;padding:12px;min-height:48px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(62,230,255,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#021018;font:800 15px system-ui;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--dim)}
+.btn.small{min-height:40px;padding:0 12px;font-size:13px}
+.btn.danger{background:none;border:1px solid #5a2030;color:var(--red)}
+.btn.full{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 120px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.stat small{display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.stat b{font:800 22px system-ui;color:var(--acc);overflow-wrap:anywhere}
+.neg{color:var(--red)!important}.pos{color:var(--green)!important}.warn{color:var(--amber)!important}
+.bar{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 10px var(--acc);transition:width .4s}
+.bar i.over{background:var(--red);box-shadow:0 0 10px var(--red)}
+.bar i.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+.bar i.mid{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.prog{display:flex;justify-content:space-between;gap:8px;font:600 13px var(--mono);color:var(--dim);margin:10px 0 4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;position:sticky;top:0;background:linear-gradient(var(--bg) 80%,transparent);z-index:5;padding-top:6px}
+.tabs button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:700 14px system-ui;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#021018;border-color:var(--acc)}
+.pill{display:inline-block;font:700 11px var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);text-transform:uppercase}
+.muted{color:var(--dim);font-size:14px}
+.empty{color:var(--dim);text-align:center;padding:16px;border:1px dashed var(--line);border-radius:12px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .l{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.item .l small{display:block;color:var(--dim);font:12px var(--mono)}
+.item .amt{font:700 16px var(--mono);flex:0 0 auto}
+.chk{flex:0 0 28px;width:28px;height:28px;min-height:28px;padding:0;appearance:none;-webkit-appearance:none;border:2px solid var(--acc);border-radius:7px;background:#06101c;cursor:pointer;position:relative}
+.chk:checked{background:var(--green);border-color:var(--green)}
+.chk:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#041;font-weight:900}
+.done{text-decoration:line-through;color:var(--dim)}
+.x{flex:0 0 44px;min-height:44px;width:44px;padding:0;background:none;border:1px solid var(--line);border-radius:10px;color:var(--red);font-size:18px;cursor:pointer}
+.alert{border:1px solid #5e4a1f;background:#1a1405;color:var(--amber);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.alert.bad{border-color:#5a2030;background:#1a0710;color:var(--red)}
+.note{border-left:3px solid var(--acc);padding:6px 12px;margin:10px 0;background:var(--panel2);border-radius:0 10px 10px 0}
+.note time{font:12px var(--mono);color:var(--dim)}
+.note div{white-space:pre-wrap;overflow-wrap:anywhere}
+svg{width:100%;height:auto;display:block}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.safe{font-size:13px;color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../../">← Hub</a>
+<div class="tag">// blue team lab</div>
+<h1>Homelab <span>Planner</span></h1>
+<p class="sub">Plan a SOC practice lab: VMs, resources, network, build phases, downloads, costs and notes.</p>
+<div class="safe">🔒 Stays on this device only (localStorage). Use placeholder names only — don't enter passwords or your real network's IPs.</div>
+
+<div class="tabs" id="tabs"></div>
+
+<section id="t-over"></section>
+<section id="t-vms" hidden></section>
+<section id="t-net" hidden></section>
+<section id="t-phases" hidden></section>
+<section id="t-dl" hidden></section>
+<section id="t-cost" hidden></section>
+<section id="t-notes" hidden></section>
+</div>
+
+<script>
+(function(){
+var KEY='orion-homelab-planner-v1';
+var SEGS=['Management','Lab LAN','Attack net'];
+var ROLES=['Hypervisor host','SIEM','Windows target','Windows domain controller','Linux target','Log forwarder','Attacker (Kali)','Firewall / router','Other'];
+var PHASES=[
+ {n:'1. Hypervisor',s:['Check CPU virtualisation is on in BIOS/UEFI','Install VirtualBox, VMware Workstation Pro or Hyper-V','Create isolated virtual networks (host-only / internal)','Take a snapshot habit: name every clean-state snapshot']},
+ {n:'2. Windows target',s:['Install Windows 10/11 evaluation VM','Install updates, then snapshot "clean"','Enable PowerShell script block logging and audit policies','Set the VM NIC to the lab network only']},
+ {n:'3. Linux',s:['Install Ubuntu Server (SIEM / log host)','Install a second Linux target (optional)','Set static addresses from your lab-only range','Snapshot "clean"']},
+ {n:'4. Sysmon',s:['Download Sysmon from Microsoft Sysinternals','Pick a config (e.g. SwiftOnSecurity or Olaf Hartong modular)','Install Sysmon on the Windows target','Check events appear in Event Viewer (Sysmon/Operational)']},
+ {n:'5. SIEM',s:['Choose a SIEM: Wazuh, Security Onion or Elastic','Install it on the Linux VM','Open the dashboard from the host browser','Create a read-only analyst account (use a password manager)']},
+ {n:'6. Log forwarding',s:['Install the agent / Winlogbeat on the Windows target','Forward Windows Security and Sysmon logs','Forward Linux auth and syslog','Confirm logs searchable in the SIEM','Check time sync (NTP) across all VMs']},
+ {n:'7. Attack simulation',s:['Build an isolated attacker VM (Kali)','Install Atomic Red Team on the Windows target','Run a safe test (e.g. T1059 PowerShell) and find it in the SIEM','Write a detection rule or saved search','Document it in the notes log']}
+];
+var DL=['VirtualBox or VMware Workstation Pro','Windows 11 Enterprise evaluation ISO (Microsoft Eval Center)','Ubuntu Server LTS ISO','Kali Linux VM image','Sysmon (Sysinternals)','Sysmon config (SwiftOnSecurity)','Wazuh or Security Onion','Winlogbeat / Wazuh agent','Atomic Red Team','Wireshark'];
+var DEF={host:{cpu:16,ram:32,disk:1000,resCpu:4,resRam:8,resDisk:150},
+ vms:[
+  {id:1,name:'SIEM-01',role:'SIEM',cpu:4,ram:8,disk:100,seg:'Management',on:true},
+  {id:2,name:'WIN-TARGET-01',role:'Windows target',cpu:2,ram:4,disk:60,seg:'Lab LAN',on:true},
+  {id:3,name:'LIN-TARGET-01',role:'Linux target',cpu:1,ram:2,disk:30,seg:'Lab LAN',on:true},
+  {id:4,name:'KALI-01',role:'Attacker (Kali)',cpu:2,ram:4,disk:50,seg:'Attack net',on:true}],
+ ph:{},dl:[],dlt:{},costs:[{id:1,name:'Extra 32GB RAM kit',amt:80,got:false}],notes:[],nid:10};
+var S=load();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.host&&o.vms)return o;}}catch(e){}return JSON.parse(JSON.stringify(DEF));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v,d){var n=parseFloat(v);return isFinite(n)&&n>=0?n:(d||0);}
+function gbp(n){return '£'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function nid(){S.nid=(S.nid||10)+1;return S.nid;}
+var TABS=[['over','Overview'],['vms','VMs'],['net','Network'],['phases','Phases'],['dl','Downloads'],['cost','Costs'],['notes','Notes']];
+var cur='over';
+try{cur=sessionStorage.getItem('hl-tab')||'over';}catch(e){}
+
+function totals(){var t={cpu:0,ram:0,disk:0,n:0};S.vms.forEach(function(v){if(v.on){t.cpu+=num(v.cpu);t.ram+=num(v.ram);t.disk+=num(v.disk);t.n++;}});return t;}
+function budget(){var h=S.host;return{cpu:Math.max(0,num(h.cpu)-num(h.resCpu)),ram:Math.max(0,num(h.ram)-num(h.resRam)),disk:Math.max(0,num(h.disk)-num(h.resDisk))};}
+function meter(label,used,cap,unit){
+ var p=cap>0?used/cap*100:(used>0?101:0),cls=p>100?'over':p>80?'mid':'ok';
+ return '<div class="prog"><span>'+label+'</span><span class="'+(p>100?'neg':'')+'">'+used+' / '+cap+' '+unit+' ('+Math.round(p)+'%)</span></div><div class="bar"><i class="'+cls+'" style="width:'+Math.min(100,p)+'%"></i></div>';
+}
+function phaseStats(){var d=0,t=0;PHASES.forEach(function(p,i){p.s.forEach(function(s,j){t++;if(S.ph[i+'-'+j])d++;});});return{d:d,t:t};}
+function costStats(){var tot=0,got=0;S.costs.forEach(function(c){tot+=num(c.amt);if(c.got)got+=num(c.amt);});return{tot:tot,got:got,left:tot-got};}
+
+function rOver(){
+ var h=S.host,t=totals(),b=budget(),ps=phaseStats(),cs=costStats();
+ var al='';
+ if(t.ram>b.ram)al+='<div class="alert bad">⚠ VMs need '+(t.ram-b.ram)+' GB more RAM than your budget allows.</div>';
+ if(t.cpu>b.cpu)al+='<div class="alert">⚠ '+t.cpu+' vCPUs vs '+b.cpu+' threads available. Overcommitting CPU works but will feel slow.</div>';
+ if(t.disk>b.disk)al+='<div class="alert bad">⚠ VM disks need '+(t.disk-b.disk)+' GB more than your free disk budget.</div>';
+ if(!al&&t.n)al='<div class="alert" style="border-color:#1f5e44;color:var(--green);background:#06150d">✓ Your lab fits within your PC budget.</div>';
+ var pp=ps.t?Math.round(ps.d/ps.t*100):0;
+ $('t-over').innerHTML=
+ '<div class="card"><h2>Your PC resources</h2><div class="grid2">'+
+ fld('CPU threads','h-cpu',h.cpu)+fld('RAM (GB)','h-ram',h.ram)+fld('Disk free for VMs (GB)','h-disk',h.disk)+'<span></span>'+
+ fld('Keep for Windows: threads','h-rcpu',h.resCpu)+fld('Keep for Windows: RAM (GB)','h-rram',h.resRam)+fld('Keep spare: disk (GB)','h-rdisk',h.resDisk)+'</div>'+
+ '<p class="muted">Tip: leave 4 threads and 8 GB RAM for Windows itself.</p></div>'+
+ '<div class="card"><h2>Lab vs PC budget</h2><div class="muted">'+t.n+' VM(s) switched on</div>'+
+ meter('CPU (vCPUs)',t.cpu,b.cpu,'threads')+meter('RAM',t.ram,b.ram,'GB')+meter('Disk',t.disk,b.disk,'GB')+al+'</div>'+
+ '<div class="grid2"><div class="stat"><small>Build progress</small><b>'+pp+'%</b></div><div class="stat"><small>Still to spend</small><b>'+gbp(cs.left)+'</b></div></div>'+
+ '<div class="card"><div class="prog"><span>Phases done</span><span>'+ps.d+' / '+ps.t+'</span></div><div class="bar"><i style="width:'+pp+'%"></i></div></div>'+
+ '<div class="card"><button class="btn danger small" id="reset">Reset everything</button></div>';
+ [['h-cpu','cpu'],['h-ram','ram'],['h-disk','disk'],['h-rcpu','resCpu'],['h-rram','resRam'],['h-rdisk','resDisk']].forEach(function(m){
+  $(m[0]).addEventListener('change',function(){S.host[m[1]]=num(this.value);save();rOver();});});
+ $('reset').onclick=function(){if(confirm('Reset the whole planner to defaults?')){S=JSON.parse(JSON.stringify(DEF));save();renderAll();}};
+}
+function fld(l,id,v){return '<div><label class="f" for="'+id+'">'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+esc(v)+'"></div>';}
+
+function opts(arr,sel){return arr.map(function(a){return '<option'+(a===sel?' selected':'')+'>'+esc(a)+'</option>';}).join('');}
+function rVms(){
+ var t=totals(),h='<div class="card"><h2>Add a VM</h2><div class="row"><input id="v-name" placeholder="Name e.g. WIN-TARGET-02" maxlength="30"><select id="v-role">'+opts(ROLES)+'</select></div>'+
+ '<div class="grid2">'+fld('vCPUs','v-cpu',2)+fld('RAM (GB)','v-ram',4)+fld('Disk (GB)','v-disk',50)+'<div><label class="f" for="v-seg">Network</label><select id="v-seg">'+opts(SEGS)+'</select></div></div>'+
+ '<p><button class="btn full" id="v-add">+ Add VM</button></p></div>'+
+ '<div class="card"><h2>VM list <span class="pill">'+t.cpu+' vCPU · '+t.ram+' GB · '+t.disk+' GB</span></h2>';
+ if(!S.vms.length)h+='<div class="empty">No VMs yet.</div>';
+ S.vms.forEach(function(v){
+  h+='<div class="item"><input type="checkbox" class="chk" data-on="'+v.id+'"'+(v.on?' checked':'')+' aria-label="Include in totals">'+
+  '<div class="l"><b class="'+(v.on?'':'done')+'">'+esc(v.name)+'</b><small>'+esc(v.role)+' · '+esc(v.seg)+'<br>'+num(v.cpu)+' vCPU · '+num(v.ram)+' GB RAM · '+num(v.disk)+' GB disk</small></div>'+
+  '<button class="x" data-del="'+v.id+'" aria-label="Delete">✕</button></div>';});
+ h+='<p class="muted">Tick = included in totals (untick VMs you only run sometimes).</p></div>';
+ $('t-vms').innerHTML=h;
+ $('v-add').onclick=function(){var n=$('v-name').value.trim();if(!n){$('v-name').focus();return;}
+  S.vms.push({id:nid(),name:n,role:$('v-role').value,cpu:num($('v-cpu').value),ram:num($('v-ram').value),disk:num($('v-disk').value),seg:$('v-seg').value,on:true});save();renderAll();};
+ each('[data-on]',function(e){e.onchange=function(){S.vms.forEach(function(v){if(v.id==e.getAttribute('data-on'))v.on=e.checked;});save();renderAll();};});
+ each('[data-del]',function(e){e.onclick=function(){var id=e.getAttribute('data-del');S.vms=S.vms.filter(function(v){return v.id!=id;});save();renderAll();};});
+}
+function each(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn);}
+
+function rNet(){
+ var cols=SEGS.map(function(s){return{s:s,v:S.vms.filter(function(v){return v.seg===s;})};});
+ var W=360,colW=W/3,maxN=1;cols.forEach(function(c){if(c.v.length>maxN)maxN=c.v.length;});
+ var H=150+maxN*52;
+ var colr={'Management':'#3ee6ff','Lab LAN':'#4dff9a','Attack net':'#ff5d6c'};
+ var g='<rect x="110" y="8" width="140" height="34" rx="8" fill="#0f1a2e" stroke="#3ee6ff"/><text x="180" y="29" fill="#3ee6ff" text-anchor="middle" font-size="12" font-family="monospace">YOUR PC (host)</text>';
+ g+='<line x1="180" y1="42" x2="180" y2="62" stroke="#1c2b48" stroke-width="2"/><line x1="'+colW/2+'" y1="62" x2="'+(W-colW/2)+'" y2="62" stroke="#1c2b48" stroke-width="2"/>';
+ cols.forEach(function(c,i){
+  var cx=colW*i+colW/2,col=colr[c.s];
+  g+='<line x1="'+cx+'" y1="62" x2="'+cx+'" y2="84" stroke="#1c2b48" stroke-width="2"/>';
+  g+='<rect x="'+(cx-52)+'" y="84" width="104" height="30" rx="8" fill="#06101c" stroke="'+col+'" style="filter:drop-shadow(0 0 4px '+col+')"/><text x="'+cx+'" y="103" fill="'+col+'" text-anchor="middle" font-size="11" font-family="monospace">'+esc(c.s)+'</text>';
+  c.v.forEach(function(v,j){
+   var y=134+j*52;
+   g+='<line x1="'+cx+'" y1="'+(j?y-22:114)+'" x2="'+cx+'" y2="'+y+'" stroke="'+col+'" stroke-opacity=".5"/>';
+   g+='<rect x="'+(cx-54)+'" y="'+y+'" width="108" height="42" rx="8" fill="#0f1a2e" stroke="'+col+'" stroke-opacity="'+(v.on?1:.3)+'"/>'+
+   '<text x="'+cx+'" y="'+(y+17)+'" fill="#d8e6ff" text-anchor="middle" font-size="10" font-family="monospace">'+esc(v.name.length>16?v.name.slice(0,15)+'…':v.name)+'</text>'+
+   '<text x="'+cx+'" y="'+(y+32)+'" fill="#7d93b8" text-anchor="middle" font-size="9" font-family="monospace">'+num(v.cpu)+'c · '+num(v.ram)+'GB</text>';
+  });
+  if(!c.v.length)g+='<text x="'+cx+'" y="148" fill="#7d93b8" text-anchor="middle" font-size="10" font-family="monospace">empty</text>';
+ });
+ var notes='<ul class="muted"><li><b>Management</b>: SIEM and admin access from your PC.</li><li><b>Lab LAN</b>: targets that generate logs.</li><li><b>Attack net</b>: attacker VMs. Keep it isolated (host-only/internal), never bridged to your real network.</li></ul>';
+ $('t-net').innerHTML='<div class="card"><h2>Network diagram</h2><p class="muted">Draws itself from your VM list. Change a VM\'s network by deleting and re-adding it.</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Lab network diagram">'+g+'</svg>'+notes+'</div>'+
+ '<div class="card"><h2>Move a VM</h2>'+(S.vms.length?S.vms.map(function(v){return '<div class="item"><div class="l"><b>'+esc(v.name)+'</b></div><select data-seg="'+v.id+'" style="max-width:150px">'+opts(SEGS,v.seg)+'</select></div>';}).join(''):'<div class="empty">Add VMs first.</div>')+'</div>';
+ each('[data-seg]',function(e){e.onchange=function(){S.vms.forEach(function(v){if(v.id==e.getAttribute('data-seg'))v.seg=e.value;});save();renderAll();};});
+}
+
+function rPhases(){
+ var ps=phaseStats(),pp=ps.t?Math.round(ps.d/ps.t*100):0;
+ var h='<div class="card"><div class="prog"><span>Overall</span><span>'+ps.d+' / '+ps.t+' · '+pp+'%</span></div><div class="bar"><i class="ok" style="width:'+pp+'%"></i></div></div>';
+ PHASES.forEach(function(p,i){
+  var d=0;p.s.forEach(function(s,j){if(S.ph[i+'-'+j])d++;});
+  h+='<details class="card"'+(d<p.s.length&&(i===0||phaseDone(i-1))?' open':'')+'><summary>'+esc(p.n)+' <span class="pill" style="margin-left:8px">'+d+'/'+p.s.length+'</span></summary>';
+  p.s.forEach(function(s,j){var k=i+'-'+j;h+='<label class="item" style="cursor:pointer"><input type="checkbox" class="chk" data-ph="'+k+'"'+(S.ph[k]?' checked':'')+'><span class="l '+(S.ph[k]?'done':'')+'">'+esc(s)+'</span></label>';});
+  h+='</details>';});
+ $('t-phases').innerHTML=h;
+ each('[data-ph]',function(e){e.onchange=function(){S.ph[e.getAttribute('data-ph')]=e.checked;save();var o=[].map.call(document.querySelectorAll('#t-phases details'),function(d){return d.open;});rPhases();[].forEach.call(document.querySelectorAll('#t-phases details'),function(d,i){d.open=o[i];});rOver();};});
+}
+function phaseDone(i){return PHASES[i].s.every(function(s,j){return S.ph[i+'-'+j];});}
+
+function rDl(){
+ var list=DL.map(function(n){return{n:n,pre:true};}).concat(S.dl.filter(function(x){return x.custom;}).map(function(x){return{n:x.n,custom:true,id:x.id};}));
+ var done=list.filter(function(x){return (S.dlt||(S.dlt={}))['_'+x.n];}).length;
+ var h='<div class="card"><h2>Add a download</h2><div class="row"><input id="d-name" placeholder="Name of tool or ISO" maxlength="60"><button class="btn" id="d-add" style="flex:0 0 auto">Add</button></div></div>'+
+ '<div class="card"><div class="prog"><span>Downloaded</span><span>'+done+' / '+list.length+'</span></div><div class="bar"><i class="ok" style="width:'+(list.length?done/list.length*100:0)+'%"></i></div>';
+ list.forEach(function(x,i){var on=!!(S.dlt||(S.dlt={}))['_'+x.n];h+='<div class="item"><input type="checkbox" class="chk" data-dl="'+i+'"'+(on?' checked':'')+'><span class="l '+(on?'done':'')+'">'+esc(x.n)+'</span>'+(x.custom?'<button class="x" data-dd="'+x.id+'" aria-label="Delete">✕</button>':'')+'</div>';});
+ h+='<p class="muted">Always download from the official vendor site and check the hash where one is given.</p></div>';
+ $('t-dl').innerHTML=h;
+ $('d-add').onclick=function(){var n=$('d-name').value.trim();if(!n)return;S.dl.push({n:n,custom:true,id:nid()});save();rDl();};
+ each('[data-dl]',function(e){e.onchange=function(){(S.dlt||(S.dlt={}))['_'+list[+e.getAttribute('data-dl')].n]=e.checked;save();rDl();};});
+ each('[data-dd]',function(e){e.onclick=function(){var id=e.getAttribute('data-dd');S.dl=S.dl.filter(function(x){return x.id!=id;});save();rDl();};});
+}
+
+function rCost(){
+ var c=costStats();
+ var h='<div class="card"><h2>Add a cost</h2><div class="row"><input id="c-name" placeholder="Item e.g. 1TB NVMe SSD" maxlength="50"><input id="c-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="£"></div><p><button class="btn full" id="c-add">+ Add cost</button></p></div>'+
+ '<div class="grid2"><div class="stat"><small>Total budget</small><b>'+gbp(c.tot)+'</b></div><div class="stat"><small>Already bought</small><b class="pos">'+gbp(c.got)+'</b></div><div class="stat" style="grid-column:1/-1"><small>Still to spend</small><b>'+gbp(c.left)+'</b></div></div>'+
+ '<div class="card"><h2>Shopping list</h2>';
+ if(!S.costs.length)h+='<div class="empty">Nothing yet. Most of this lab can be free if your PC is up to it.</div>';
+ S.costs.forEach(function(x){h+='<div class="item"><input type="checkbox" class="chk" data-cg="'+x.id+'"'+(x.got?' checked':'')+' aria-label="Bought"><span class="l '+(x.got?'done':'')+'">'+esc(x.name)+'</span><span class="amt">'+gbp(num(x.amt))+'</span><button class="x" data-cd="'+x.id+'" aria-label="Delete">✕</button></div>';});
+ h+='<p class="muted">Tick = bought.</p></div>';
+ $('t-cost').innerHTML=h;
+ $('c-add').onclick=function(){var n=$('c-name').value.trim();if(!n){$('c-name').focus();return;}S.costs.push({id:nid(),name:n,amt:num($('c-amt').value),got:false});save();renderAll();};
+ each('[data-cg]',function(e){e.onchange=function(){S.costs.forEach(function(x){if(x.id==e.getAttribute('data-cg'))x.got=e.checked;});save();renderAll();};});
+ each('[data-cd]',function(e){e.onclick=function(){var id=e.getAttribute('data-cd');S.costs=S.costs.filter(function(x){return x.id!=id;});save();renderAll();};});
+}
+
+function rNotes(){
+ var h='<div class="card"><h2>New lab note</h2><textarea id="n-txt" placeholder="What did you do, break or learn? No passwords or real IPs."></textarea><p><button class="btn full" id="n-add">Save note</button></p></div><div class="card"><h2>Lab log</h2>';
+ if(!S.notes.length)h+='<div class="empty">No notes yet.</div>';
+ S.notes.forEach(function(n){h+='<div class="note"><time>'+esc(n.d)+'</time> <button class="x" style="float:right;min-height:36px;width:36px" data-nd="'+n.id+'" aria-label="Delete">✕</button><div>'+esc(n.t)+'</div></div>';});
+ h+='</div>';
+ $('t-notes').innerHTML=h;
+ $('n-add').onclick=function(){var t=$('n-txt').value.trim();if(!t)return;var d=new Date();
+  var ds=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  S.notes.unshift({id:nid(),d:ds,t:t});save();rNotes();};
+ each('[data-nd]',function(e){e.onclick=function(){var id=e.getAttribute('data-nd');S.notes=S.notes.filter(function(n){return n.id!=id;});save();rNotes();};});
+}
+
+function renderAll(){rOver();rVms();rNet();rPhases();rDl();rCost();rNotes();}
+function tabs(){
+ $('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+t[1]+'</button>';}).join('');
+ each('[data-tab]',function(b){b.onclick=function(){cur=b.getAttribute('data-tab');try{sessionStorage.setItem('hl-tab',cur);}catch(e){}show();};});
+}
+function show(){TABS.forEach(function(t){$('t-'+t[0]).hidden=t[0]!==cur;});tabs();window.scrollTo(0,0);}
+renderAll();show();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js').catch(function(){});});}</script>
+</body>
+</html>

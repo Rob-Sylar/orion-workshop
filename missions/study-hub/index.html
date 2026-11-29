@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#04070d">
+<link rel="icon" href="../../icons/icon-192.png">
+<title>Study Hub</title>
+<style>
+:root{--bg:#04070d;--panel:#0b1220;--panel2:#0f1a2e;--line:#1c2b48;--cyan:#3ee6ff;--text:#d8e6ff;--dim:#7d93b8;--green:#38f2a0;--red:#ff6b7a;--amber:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background-image:radial-gradient(circle at 20% -10%,#0d2a44 0,transparent 45%);background-attachment:fixed}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}
+a.back{color:var(--cyan);text-decoration:none;font:600 14px ui-monospace,Consolas,monospace;display:inline-block;padding:8px 0}
+.tag{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--cyan)}
+h1{font:800 clamp(28px,7vw,40px)/1.05 system-ui,sans-serif;margin:4px 0}
+h1 span{color:var(--cyan);text-shadow:0 0 22px rgba(62,230,255,.5)}
+.sub{color:var(--dim);margin:0 0 14px}
+h2{font-size:18px;margin:0 0 10px;color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:700 24px ui-monospace,Consolas,monospace;color:var(--cyan);text-shadow:0 0 12px rgba(62,230,255,.4)}
+.stat small{color:var(--dim);font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.tabs button{flex:1 0 auto;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 15px system-ui,sans-serif;cursor:pointer}
+.tabs button.on{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(62,230,255,.25);background:#0b2a38}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.panel.on{display:block}
+button.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--cyan);background:#0b2a38;color:var(--cyan);font:700 16px system-ui,sans-serif;cursor:pointer;box-shadow:0 0 12px rgba(62,230,255,.2)}
+button.btn.alt{border-color:var(--line);background:var(--panel2);color:var(--text);box-shadow:none}
+button.btn.good{border-color:var(--green);background:#0a2a1f;color:var(--green)}
+button.btn.bad{border-color:var(--red);background:#2a1016;color:var(--red)}
+button.x{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--red);font-size:18px;cursor:pointer}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:16px system-ui,sans-serif}
+textarea{min-height:70px;resize:vertical}
+label{display:block;color:var(--dim);font-size:13px;margin:8px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.timer{text-align:center}
+.mode{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--dim)}
+.clock{font:800 clamp(64px,22vw,110px)/1 ui-monospace,Consolas,monospace;color:var(--cyan);text-shadow:0 0 28px rgba(62,230,255,.55);margin:6px 0}
+.clock.brk{color:var(--green);text-shadow:0 0 28px rgba(56,242,160,.5)}
+.pbar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0b8fb0,var(--cyan));box-shadow:0 0 10px var(--cyan);transition:width .4s}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.dots span{width:14px;height:14px;border-radius:50%;border:1px solid var(--cyan)}
+.dots span.f{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.day{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.day.today{border-color:var(--cyan);box-shadow:0 0 12px rgba(62,230,255,.2)}
+.day h3{margin:0;padding:8px 12px;font-size:15px;background:var(--panel2)}
+.day.today h3{color:var(--cyan)}
+.slot{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line)}
+.slot .t{font:600 14px ui-monospace,Consolas,monospace;color:var(--cyan);flex:0 0 108px}
+.slot .l{flex:1;word-break:break-word}
+.slot.shift .t{color:var(--amber)}
+.none{color:var(--dim);padding:8px 12px;font-size:14px}
+.card3d{perspective:900px;margin:10px 0}
+.fc{min-height:190px;border-radius:16px;border:1px solid var(--cyan);background:linear-gradient(135deg,#0b2236,#0b1220);box-shadow:0 0 22px rgba(62,230,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;font-size:20px;word-break:break-word;width:100%;color:var(--text)}
+.fc small{color:var(--dim);font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.15em;margin-bottom:8px}
+.fc.ans{border-color:var(--green);box-shadow:0 0 22px rgba(56,242,160,.2)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item .m{flex:1;min-width:0;word-break:break-word}
+.item small{color:var(--dim);display:block}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font:600 12px ui-monospace,Consolas,monospace;border:1px solid var(--line)}
+.w-weak{color:var(--red);border-color:var(--red)}.w-ok{color:var(--amber);border-color:var(--amber)}.w-strong{color:var(--green);border-color:var(--green)}
+.cd{font:800 28px ui-monospace,Consolas,monospace;color:var(--cyan);text-align:right;flex:0 0 auto}
+.cd small{font:12px system-ui;color:var(--dim)}
+.week{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px}
+.week div{flex:1;text-align:center;font-size:11px;color:var(--dim)}
+.week i{display:block;background:var(--cyan);box-shadow:0 0 8px rgba(62,230,255,.5);border-radius:4px 4px 0 0;min-height:3px;margin-bottom:3px}
+.note{color:var(--dim);font-size:13px;margin-top:10px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--cyan);min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Hub</a>
+  <div class="tag">// STUDY HUB</div>
+  <h1>STUDY <span>HUB</span></h1>
+  <p class="sub">Focus timer, timetable, flashcards, exam countdown and streak. Stays on this device.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="sStreak">0</b><small>day streak 🔥</small></div>
+    <div class="stat"><b id="sToday">0</b><small>sessions today</small></div>
+    <div class="stat"><b id="sExam">–</b><small id="sExamL">next exam</small></div>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-t="focus" class="on">⏱ Focus</button>
+    <button data-t="plan">📅 Timetable</button>
+    <button data-t="cards">🃏 Cards</button>
+    <button data-t="exams">🎯 Exams</button>
+    <button data-t="streak">🔥 Streak</button>
+  </div>
+
+  <!-- FOCUS -->
+  <section class="panel on" id="p-focus">
+    <div class="timer">
+      <div class="mode" id="mode">FOCUS</div>
+      <div class="clock" id="clock">25:00</div>
+      <div class="pbar"><i id="pfill"></i></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="go" type="button">▶ Start</button>
+        <button class="btn alt" id="skip" type="button">⏭ Skip</button>
+        <button class="btn alt" id="reset" type="button">↺ Reset</button>
+      </div>
+      <p style="margin:14px 0 4px">Sessions today: <b id="cnt">0</b></p>
+      <div class="dots" id="dots"></div>
+      <div class="row" style="margin-top:10px;text-align:left">
+        <div><label for="fMin">Focus (min)</label><input id="fMin" type="number" inputmode="numeric" min="1" max="120" value="25"></div>
+        <div><label for="bMin">Break (min)</label><input id="bMin" type="number" inputmode="numeric" min="1" max="60" value="5"></div>
+      </div>
+      <label for="topic" style="text-align:left">What are you studying? (optional)</label>
+      <input id="topic" type="text" maxlength="60" placeholder="e.g. Sysmon event IDs">
+      <p class="note">Only finished focus sessions count towards your streak. The timer keeps correct time even if the screen locks, and beeps and buzzes when done.</p>
+    </div>
+  </section>
+
+  <!-- TIMETABLE -->
+  <section class="panel" id="p-plan">
+    <h2>Weekly timetable</h2>
+    <p class="note" style="margin-top:0">Add study blocks, and mark your work shifts so you can see the gaps.</p>
+    <div id="days"></div>
+    <details open><summary>＋ Add a block</summary>
+      <div class="row">
+        <div><label for="tDay">Day</label><select id="tDay"></select></div>
+        <div><label for="tType">Type</label><select id="tType"><option value="study">📚 Study</option><option value="shift">💼 Shift / work</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="tFrom">From</label><input id="tFrom" type="time" value="18:00"></div>
+        <div><label for="tTo">To</label><input id="tTo" type="time" value="19:00"></div>
+      </div>
+      <label for="tLabel">Label</label>
+      <input id="tLabel" type="text" maxlength="60" placeholder="e.g. TryHackMe room">
+      <div style="margin-top:12px"><button class="btn" id="tAdd" type="button">Add block</button></div>
+    </details>
+  </section>
+
+  <!-- CARDS -->
+  <section class="panel" id="p-cards">
+    <h2>Flashcards</h2>
+    <p class="note" style="margin-top:0">Cards you get wrong come up more often. <span id="cStat"></span></p>
+    <div class="card3d"><button class="fc" id="fc" type="button"><small>TAP TO FLIP</small><span>Add a card below to start</span></button></div>
+    <div class="row" id="grade" style="display:none">
+      <button class="btn bad" id="dk" type="button">✗ Don't know</button>
+      <button class="btn good" id="kn" type="button">✓ Know it</button>
+    </div>
+    <details open><summary>＋ Add a card</summary>
+      <label for="cQ">Question / term</label>
+      <input id="cQ" type="text" maxlength="200" placeholder="e.g. Event ID 4625">
+      <label for="cA">Answer</label>
+      <textarea id="cA" maxlength="500" placeholder="e.g. Failed logon attempt"></textarea>
+      <div style="margin-top:12px"><button class="btn" id="cAdd" type="button">Add card</button></div>
+    </details>
+    <details><summary>All cards (<span id="cN">0</span>)</summary><div id="cList"></div></details>
+  </section>
+
+  <!-- EXAMS -->
+  <section class="panel" id="p-exams">
+    <h2>Exam countdown</h2>
+    <div id="eList"></div>
+    <details open><summary>＋ Add an exam</summary>
+      <label for="eName">Exam name</label>
+      <input id="eName" type="text" maxlength="60" placeholder="e.g. CompTIA Security+">
+      <label for="eDate">Date</label>
+      <input id="eDate" type="date">
+      <div style="margin-top:12px"><button class="btn" id="eAdd" type="button">Add exam</button></div>
+    </details>
+  </section>
+
+  <!-- STREAK -->
+  <section class="panel" id="p-streak">
+    <h2>Daily streak</h2>
+    <div class="stats">
+      <div class="stat"><b id="kCur">0</b><small>current</small></div>
+      <div class="stat"><b id="kBest">0</b><small>best</small></div>
+      <div class="stat"><b id="kMin">0</b><small>mins this week</small></div>
+    </div>
+    <div class="week" id="week"></div>
+    <p class="note">A day counts when you finish a focus session or tap the button below (handy for study away from the timer).</p>
+    <button class="btn" id="mark" type="button">✔ I studied today</button>
+    <details><summary>Reset all Study Hub data</summary>
+      <p class="note">This wipes timer settings, timetable, cards, exams and streak on this device.</p>
+      <button class="btn bad" id="wipe" type="button">Wipe everything</button>
+    </details>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY='orion-study-hub-v1';
+  var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var S={fMin:25,bMin:5,slots:[],cards:[],exams:[],log:{},timer:{mode:'focus',running:false,endAt:0,left:0}};
+  function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);for(var k in o)S[k]=o[k];}}catch(e){}
+    if(!Array.isArray(S.slots))S.slots=[];if(!Array.isArray(S.cards))S.cards=[];if(!Array.isArray(S.exams))S.exams=[];
+    if(!S.log||typeof S.log!=='object')S.log={};if(!S.timer)S.timer={mode:'focus',running:false,endAt:0,left:0};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(n){return n<10?'0'+n:''+n;}
+  function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function today(){return dkey(new Date());}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+  function dayRec(k){if(!S.log[k])S.log[k]={s:0,m:0,mark:false};return S.log[k];}
+
+  load();
+
+  /* ---------- tabs ---------- */
+  var tabBtns=[].slice.call(document.querySelectorAll('#tabs button'));
+  tabBtns.forEach(function(b){b.addEventListener('click',function(){
+    tabBtns.forEach(function(x){x.classList.toggle('on',x===b);});
+    ['focus','plan','cards','exams','streak'].forEach(function(t){$('p-'+t).classList.toggle('on',t===b.getAttribute('data-t'));});
+    if(b.getAttribute('data-t')==='cards')nextCard(true);
+  });});
+
+  /* ---------- timer ---------- */
+  var T=S.timer,tick=null;
+  function total(){return (T.mode==='focus'?S.fMin:S.bMin)*60;}
+  function left(){return T.running?Math.max(0,Math.round((T.endAt-Date.now())/1000)):(T.left>0?T.left:total());}
+  function fmt(s){return pad(Math.floor(s/60))+':'+pad(s%60);}
+  function beep(){try{var C=window.AudioContext||window.webkitAudioContext;var a=new C();[0,.25,.5].forEach(function(t){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22);});}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
+  function finish(){
+    beep();
+    if(T.mode==='focus'){var r=dayRec(today());r.s++;r.m+=S.fMin;T.mode='break';}
+    else T.mode='focus';
+    T.running=false;T.left=0;T.endAt=0;save();render();
+  }
+  function loop(){var l=left();if(T.running&&l<=0){finish();return;}drawTimer(l);}
+  function drawTimer(l){
+    $('clock').textContent=fmt(l);$('clock').className='clock'+(T.mode==='break'?' brk':'');
+    $('mode').textContent=T.mode==='focus'?'FOCUS':'BREAK';
+    $('pfill').style.width=(100*(1-l/total()))+'%';
+    $('go').textContent=T.running?'⏸ Pause':'▶ Start';
+    document.title=(T.running?fmt(l)+' · ':'')+'Study Hub';
+  }
+  function startTick(){if(tick)clearInterval(tick);tick=setInterval(loop,500);}
+  $('go').addEventListener('click',function(){
+    if(T.running){T.left=left();T.running=false;}
+    else{var l=left();T.endAt=Date.now()+l*1000;T.running=true;}
+    save();loop();
+  });
+  $('skip').addEventListener('click',function(){T.mode=T.mode==='focus'?'break':'focus';T.running=false;T.left=0;save();loop();});
+  $('reset').addEventListener('click',function(){T.running=false;T.left=0;save();loop();});
+  function numIn(id,key,min,max){$(id).addEventListener('change',function(){var v=parseInt($(id).value,10);if(isNaN(v))v=S[key];v=Math.max(min,Math.min(max,v));S[key]=v;$(id).value=v;if(!T.running)T.left=0;save();loop();});}
+  numIn('fMin','fMin',1,120);numIn('bMin','bMin',1,60);
+  document.addEventListener('visibilitychange',loop);
+
+  /* ---------- timetable ---------- */
+  var dsel=$('tDay');DAYS.forEach(function(d,i){var o=document.createElement('option');o.value=i;o.textContent=d;dsel.appendChild(o);});
+  function todayIdx(){return (new Date().getDay()+6)%7;}
+  dsel.value=todayIdx();
+  function renderPlan(){
+    var h='';
+    DAYS.forEach(function(d,i){
+      var list=S.slots.filter(function(s){return s.d===i;}).sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;});
+      h+='<div class="day'+(i===todayIdx()?' today':'')+'"><h3>'+d+(i===todayIdx()?' · today':'')+'</h3>';
+      if(!list.length)h+='<div class="none">Nothing planned</div>';
+      list.forEach(function(s){h+='<div class="slot'+(s.t==='shift'?' shift':'')+'"><span class="t">'+esc(s.f)+'–'+esc(s.to)+'</span><span class="l">'+(s.t==='shift'?'💼 ':'📚 ')+esc(s.l||(s.t==='shift'?'Shift':'Study'))+'</span><button class="x" data-del="'+s.id+'" aria-label="Delete block">✕</button></div>';});
+      h+='</div>';
+    });
+    $('days').innerHTML=h;
+  }
+  $('days').addEventListener('click',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-del');if(!id)return;S.slots=S.slots.filter(function(s){return s.id!==id;});save();renderPlan();});
+  $('tAdd').addEventListener('click',function(){
+    var f=$('tFrom').value,to=$('tTo').value;
+    if(!f||!to){alert('Pick a start and end time.');return;}
+    if(to<=f){alert('The end time needs to be after the start time.');return;}
+    S.slots.push({id:uid(),d:parseInt($('tDay').value,10),t:$('tType').value,f:f,to:to,l:$('tLabel').value.trim()});
+    $('tLabel').value='';save();renderPlan();
+  });
+
+  /* ---------- flashcards ---------- */
+  var cur=null,flipped=false,lastId=null;
+  function weight(c){return Math.max(1,Math.min(10,3+2*(c.miss||0)-1.5*(c.know||0)));}
+  function level(c){var w=weight(c);return w>=5?['weak','w-weak']:w>=2.5?['learning','w-ok']:['strong','w-strong'];}
+  function nextCard(keep){
+    if(keep&&cur&&S.cards.some(function(c){return c.id===cur.id;})){drawCard();return;}
+    flipped=false;
+    if(!S.cards.length){cur=null;drawCard();return;}
+    var pool=S.cards.length>1?S.cards.filter(function(c){return c.id!==lastId;}):S.cards;
+    var sum=0;pool.forEach(function(c){sum+=weight(c);});
+    var r=Math.random()*sum;cur=pool[pool.length-1];
+    for(var i=0;i<pool.length;i++){r-=weight(pool[i]);if(r<=0){cur=pool[i];break;}}
+    drawCard();
+  }
+  function drawCard(){
+    var fc=$('fc');
+    if(!cur){fc.className='fc';fc.innerHTML='<small>NO CARDS YET</small><span>Add a card below to start</span>';$('grade').style.display='none';}
+    else{fc.className='fc'+(flipped?' ans':'');
+      fc.innerHTML='<small>'+(flipped?'ANSWER':'QUESTION · tap to flip')+'</small><span>'+esc(flipped?cur.a:cur.q)+'</span>';
+      $('grade').style.display=flipped?'flex':'none';}
+    var weak=S.cards.filter(function(c){return weight(c)>=5;}).length;
+    $('cStat').textContent=S.cards.length?S.cards.length+' cards, '+weak+' weak.':'';
+    $('cN').textContent=S.cards.length;
+    var h='';S.cards.forEach(function(c){var l=level(c);h+='<div class="item"><div class="m">'+esc(c.q)+'<small>'+esc(c.a)+'</small></div><span class="pill '+l[1]+'">'+l[0]+'</span><button class="x" data-cdel="'+c.id+'" aria-label="Delete card">✕</button></div>';});
+    $('cList').innerHTML=h;
+  }
+  $('fc').addEventListener('click',function(){if(!cur)return;flipped=!flipped;drawCard();});
+  function grade(ok){if(!cur)return;if(ok)cur.know=(cur.know||0)+1;else cur.miss=(cur.miss||0)+1;lastId=cur.id;save();nextCard();}
+  $('kn').addEventListener('click',function(){grade(true);});
+  $('dk').addEventListener('click',function(){grade(false);});
+  $('cAdd').addEventListener('click',function(){
+    var q=$('cQ').value.trim(),a=$('cA').value.trim();
+    if(!q||!a){alert('Add both a question and an answer.');return;}
+    S.cards.push({id:uid(),q:q,a:a,know:0,miss:0});$('cQ').value='';$('cA').value='';save();
+    if(!cur)nextCard();else drawCard();
+  });
+  $('cList').addEventListener('click',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-cdel');if(!id)return;S.cards=S.cards.filter(function(c){return c.id!==id;});if(cur&&cur.id===id){cur=null;nextCard();}else drawCard();save();});
+
+  /* ---------- exams ---------- */
+  function daysTo(ds){var p=ds.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);var n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d-n)/86400000);}
+  function sortedExams(){return S.exams.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});}
+  function renderExams(){
+    var h='';
+    sortedExams().forEach(function(x){var n=daysTo(x.d);
+      var big=n<0?'Done':n===0?'Today!':n;var unit=n>0?(n===1?'day to go':'days to go'):'';
+      h+='<div class="item"><div class="m"><b>'+esc(x.n)+'</b><small>'+esc(x.d.split('-').reverse().join('/'))+(n>0&&n>=7?' · '+Math.floor(n/7)+' wk '+(n%7)+' d':'')+'</small></div><div class="cd">'+big+'<br><small>'+unit+'</small></div><button class="x" data-edel="'+x.id+'" aria-label="Delete exam">✕</button></div>';});
+    $('eList').innerHTML=h||'<p class="note">No exams yet. Add your next one below.</p>';
+  }
+  $('eAdd').addEventListener('click',function(){var n=$('eName').value.trim(),d=$('eDate').value;if(!n||!d){alert('Add a name and a date.');return;}
+    S.exams.push({id:uid(),n:n,d:d});$('eName').value='';$('eDate').value='';save();render();});
+  $('eList').addEventListener('click',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-edel');if(!id)return;S.exams=S.exams.filter(function(x){return x.id!==id;});save();render();});
+
+  /* ---------- streak ---------- */
+  function studied(k){var r=S.log[k];return !!(r&&(r.s>0||r.mark));}
+  function streaks(){
+    var d=new Date(),cur=0;
+    if(!studied(dkey(d)))d.setDate(d.getDate()-1);
+    while(studied(dkey(d))){cur++;d.setDate(d.getDate()-1);}
+    var keys=Object.keys(S.log).filter(studied).sort(),best=0,run=0,prev=null;
+    keys.forEach(function(k){var p=k.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+      if(prev&&Math.round((dt-prev)/86400000)===1)run++;else run=1;if(run>best)best=run;prev=dt;});
+    return {cur:cur,best:Math.max(best,cur)};
+  }
+  function renderStreak(){
+    var st=streaks(),h='',mins=0,max=1,arr=[];
+    for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var r=S.log[dkey(d)];var m=r?r.m:0;mins+=m;if(m>max)max=m;arr.push({l:'MTWTFSS'.charAt((d.getDay()+6)%7),m:m,s:studied(dkey(d))});}
+    arr.forEach(function(a){h+='<div><i style="height:'+Math.max(3,Math.round(48*a.m/max))+'px'+(a.s&&!a.m?';opacity:.45':'')+'"></i>'+a.l+'</div>';});
+    $('week').innerHTML=h;$('kCur').textContent=st.cur;$('kBest').textContent=st.best;$('kMin').textContent=mins;
+    $('mark').textContent=studied(today())?'✔ Today counted':'✔ I studied today';
+    return st;
+  }
+  $('mark').addEventListener('click',function(){var r=dayRec(today());r.mark=true;save();render();});
+  $('wipe').addEventListener('click',function(){if(!confirm('Wipe all Study Hub data on this device?'))return;
+    try{localStorage.removeItem(KEY);}catch(e){}location.reload();});
+
+  /* ---------- render ---------- */
+  function render(){
+    var st=renderStreak(),r=S.log[today()];
+    $('sStreak').textContent=st.cur;$('sToday').textContent=r?r.s:0;$('cnt').textContent=r?r.s:0;
+    var dots='',n=r?r.s:0;for(var i=0;i<Math.max(4,n);i++)dots+='<span class="'+(i<n?'f':'')+'"></span>';$('dots').innerHTML=dots;
+    var up=sortedExams().filter(function(x){return daysTo(x.d)>=0;})[0];
+    if(up){$('sExam').textContent=daysTo(up.d)+'d';$('sExamL').textContent=up.n.length>16?up.n.slice(0,15)+'…':up.n;}else{$('sExam').textContent='–';$('sExamL').textContent='next exam';}
+    $('fMin').value=S.fMin;$('bMin').value=S.bMin;
+    renderExams();loop();
+  }
+  renderPlan();render();nextCard();startTick();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js').catch(function(){});});}</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ Add ideas here during the day, one per line. Night Shift builds up to 3 each nig
 Start a line with `study:` for a cyber study guide.
 
 ## Queue
+- Study hub: a revision tool for my cyber/IT studying. Pomodoro focus timer (25/5, with a session counter), a weekly study timetable I can fill in around my shifts, flashcards I can add and flip with a know/don't-know score so weak cards come back more often, an exam countdown, and a daily study streak. Keep it on-device only.
 
 ## Done
 - [x] 2026-11-29 Homelab planner: plan a blue-team homelab for SOC practice. Hardware and VM list (name, role, RAM/CPU/disk allocation) with a running total against my PC's resources, a network diagram that updates from the VM list, build phases as a checklist (hypervisor, Windows target, Linux, Sysmon, SIEM, log forwarding, attack simulation), a software and downloads list, a cost tracker in £, and a lab notes log. Keep it on-device only and put no passwords or IPs from my real network in it. → https://rob-sylar.github.io/orion-workshop/missions/homelab-planner/

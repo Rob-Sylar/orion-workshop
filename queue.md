@@ -4,6 +4,7 @@ Add ideas here during the day, one per line. Night Shift builds up to 3 each nig
 Start a line with `study:` for a cyber study guide.
 
 ## Queue
+- Command Centre: one amazing HUD dashboard that pulls live data from all my other tools. Every tool lives on the same site, so it can read their saved localStorage (open each tool's source to find its storage key and data shape, and read it defensively in try/catch). Show tiles for gym (last workout, weekly count), valeting (earnings), career (applications and goals), cyber and study (streak, hours this week), finances (money left, savings progress), telly (next up) and the Orion HQ links. Add a big animated 'Today' panel with a greeting by time of day, a 'next best action' suggestion picked from what's overdue or empty, an overall life score ring that fills as areas are kept up, and tap-through to each tool. Tools with no data yet show a 'start here' prompt. Full sci-fi HUD style with glow, animation and a radar sweep. Read-only: it must never change the other tools' data. No personal details in the repo.
 
 ## Done
 - [x] 2026-11-29 Study hub: a revision tool for my cyber/IT studying. Pomodoro focus timer (25/5, with a session counter), a weekly study timetable I can fill in around my shifts, flashcards I can add and flip with a know/don't-know score so weak cards come back more often, an exam countdown, and a daily study streak. Keep it on-device only. → https://rob-sylar.github.io/orion-workshop/missions/study-hub/
